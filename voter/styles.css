@@ -260,3 +260,31 @@ footer { margin-top: 24px; font-size: 13px; color: var(--text-color); }
 /* Layout fixes */
 .login-card { margin: auto 0; }
 .parties label.party { margin: 0; }
+
+
+/* ---------- Messages ---------- */
+/* Errors appear as a clear box, and take no space when there is nothing to say */
+.error:empty { display: none; }
+.error:not(:empty) {
+  margin: 14px 0; padding: 12px 14px; min-height: 0;
+  border: 1px solid #f1b8ba; border-left: 4px solid #c92a31; border-radius: 8px;
+  background: #fdecec; color: #8f1d22; font-size: 14px; font-weight: 500; text-align: left;
+}
+.error:not(:empty)::before { content: "\26A0  "; } /* warning sign, so it does not rely on colour */
+
+/* "Vote recorded" confirmation */
+#stepDone .intro {
+  margin-top: 18px; padding: 14px; border-radius: 8px;
+  border: 1px solid #b7dfae; border-left: 4px solid #1f7a0a; background: #ecf8e9; color: #175c07;
+}
+#stepDone .intro::before { content: "\2714  "; }
+
+/* ---------- Terminal setup panel on the voter login ---------- */
+#terminal { margin-top: 20px; border-top: 1px solid var(--track-color); padding-top: 12px; font-size: 14px; color: var(--text-color); }
+#terminal summary { cursor: pointer; text-align: center; }
+#terminal label { display: block; margin: 12px 0 4px; }
+#terminal select, #terminal input {
+  width: 100%; padding: 10px; font: inherit;
+  border: 1px solid var(--track-color); border-radius: 8px; background: #fff; color: #2d2b45;
+}
+#terminal button { margin-top: 14px; }
