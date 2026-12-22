@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 let choice = null;
 
+// Show one step of the ballot and hide the others
 function show(step) {
   ["stepSelect", "stepReview", "stepDone"].forEach((id) => ($(id).hidden = id !== step));
   $(step).querySelector("h1").focus();
@@ -32,6 +33,7 @@ $("ballotForm").addEventListener("submit", (e) => {
   show("stepReview");
 });
 
+// Go back to change the choice
 $("changeBtn").addEventListener("click", () => show("stepSelect"));
 
 // Step 2 to 3: send the vote to the server

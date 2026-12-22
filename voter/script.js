@@ -1,3 +1,5 @@
+// Shared by the voter and analyst login pages
+// Page elements used below
 const roleSwitch = document.querySelector(".role-switch");
 const form = document.getElementById("loginForm");
 const identifier = document.getElementById("identifier");
@@ -33,6 +35,7 @@ const isAnalyst = roleSwitch.dataset.role === "analyst";
 
 api("/api/logout", {}).catch(() => {}); // opening a login page ends any earlier session
 
+// Send the login to the server, then open the next page
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   errorBox.textContent = "";

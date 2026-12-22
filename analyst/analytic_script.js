@@ -51,6 +51,7 @@ function showView() {
   if (view === "audit") loadLogs();
 }
 
+// Fill the recent events list
 async function loadLogs() {
   const { logs } = await api("/api/analyst/audit-logs");
   $("logs").innerHTML = logs.map((l) => `<li>${l.event.replaceAll("_", " ")}

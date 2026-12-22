@@ -27,6 +27,7 @@ def seed(app, path, reset=False):
         return report
 
 
+# Run from the command line
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("path")

@@ -16,6 +16,7 @@ bp = Blueprint("analyst", __name__, url_prefix="/api/analyst")
 DUMMY_HASH = hash_password("timing-equaliser")
 
 
+# Save an event to the audit log
 def log(event):
     """System and analyst events only. Never log individual votes."""
     db.session.add(AuditLog(event_type=event, actor_role="analyst"))
@@ -54,6 +55,7 @@ def login():
     return jsonify(status="success", name=name)
 
 
+# Current totals only, never individual votes
 @bp.get("/results")
 def get_results():
     return jsonify(results())
@@ -85,6 +87,7 @@ def audit():
     return jsonify(report)
 
 
+# The latest 100 events
 @bp.get("/audit-logs")
 def audit_logs():
     rows = db.session.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(100))

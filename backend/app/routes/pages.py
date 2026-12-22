@@ -7,11 +7,13 @@ ROOT = Path(__file__).resolve().parents[3]
 bp = Blueprint("pages", __name__)
 
 
+# The home page opens the voter login
 @bp.get("/")
 def home():
     return redirect("/voter/login.html")
 
 
+# Voter pages are closed to logged-in analysts
 @bp.get("/voter/<path:filename>")
 def voter_files(filename):
     if filename.lower().endswith((".html", ".htm")) and session.get("role") == "analyst":

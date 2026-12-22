@@ -1,5 +1,7 @@
+/* Styling for the voter pages and both login pages */
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
 
+/* Shared colours */
 :root {
   --body-color: #e4e9f7;
   --card-color: #ffffff;
@@ -22,6 +24,7 @@ body {
   padding: 24px;
 }
 
+/* Login card */
 .login-card {
   width: 100%; max-width: 400px; background: var(--card-color);
   border-radius: 14px; padding: 32px 28px;
@@ -40,6 +43,7 @@ body {
 .brand-text span { font-size: 14px; color: var(--text-color); }
 
 /* Role switch */
+/* Voter / Analyst switch */
 .role-switch {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
   background: var(--track-color); border-radius: 999px; padding: 4px;
@@ -95,11 +99,13 @@ input[aria-invalid="true"] { border-color: var(--error-color); }
 .submit:hover { background: var(--primary-dark); }
 .submit:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 3px; }
 
+/* Smaller screens and reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .role-switch .thumb, .role-switch .opt { transition: none; }
 }
 
 /* ballot page */
+/* Ballot page layout */
 .ballot {
   width: 100%;
   max-width: 640px;
@@ -202,6 +208,7 @@ input:checked + .box::after { opacity: 1; transform: scale(1); }
 .error { min-height: 22px; margin-top: 12px; font-size: 14px; color: var(--error-color); }
 
 /* Buttons */
+/* Main buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
   padding: 0 28px; border: none; border-radius: 8px; cursor: pointer; text-decoration: none;

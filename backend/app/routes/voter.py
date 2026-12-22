@@ -10,6 +10,7 @@ from app.services.voting import cast_vote, AlreadyVoted
 bp = Blueprint("voter", __name__, url_prefix="/api")
 
 
+# Standard error reply
 def fail(message, code):
     return jsonify(status="error", message=message), code
 
@@ -27,6 +28,7 @@ def end_session():
         session["terminal"] = terminal
 
 
+# Read the JSON sent by the page
 def body():
     data = request.get_json(silent=True)
     return data if isinstance(data, dict) else {}
@@ -39,6 +41,7 @@ def block_analysts():
         return fail("Analysts cannot use the voter portal.", 403)
 
 
+# Tell the page which province this terminal is in
 @bp.get("/terminal")
 def get_terminal():
     return jsonify(province=terminal_province(), provinces=PROVINCES)
@@ -80,6 +83,7 @@ def login():
     return jsonify(status="success", province=voter.province, parties=PARTIES)
 
 
+# Is a voter logged in?
 @bp.get("/voter/session")
 def current():
     if session.get("role") != "voter":
@@ -107,6 +111,7 @@ def vote():
     return jsonify(status="success", message="Your vote has been recorded."), 201
 
 
+# End the session
 @bp.post("/logout")
 def logout():
     end_session()

@@ -1,3 +1,4 @@
+# Automated tests of the DEC voting rules
 import threading
 
 import pandas as pd
@@ -30,10 +31,12 @@ def app(tmp_path):
     return application
 
 
+# Helper: log in as a voter
 def login(c, id_number=IN_B):
     return c.post("/api/voter/login", json={"id_number": id_number})
 
 
+# Helper: a logged-in analyst
 def analyst(app):
     c = app.test_client()
     assert c.post("/api/analyst/login", json={"analyst_id": "00000001", "password": "pass123"}).status_code == 200

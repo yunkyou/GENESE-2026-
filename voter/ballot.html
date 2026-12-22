@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Ballot page: choose a party, review, confirm -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -10,12 +11,14 @@
 <body>
 
   <main class="ballot">
+    <!-- Title and log out link -->
     <header class="ballot-header">
       <span class="brand">E-VOTING SYSTEM</span>
       <a class="logout" href="login.html">Log out</a>
     </header>
 
     <!-- Step 1: choose a party -->
+    <!-- Step 1: the four parties, each with a symbol and name -->
     <section class="step" id="stepSelect">
       <h1 tabindex="-1">Select your party</h1>
       <p class="intro">You may vote for <strong>one</strong> party in your registered province.</p>
@@ -63,6 +66,7 @@
     </section>
 
     <!-- Step 2: review -->
+    <!-- Step 2: check the choice before sending -->
     <section class="step" id="stepReview" hidden>
       <h1 tabindex="-1">Review your vote</h1>
       <p class="intro">You are voting for:</p>
@@ -79,6 +83,7 @@
     </section>
 
     <!-- Step 3: done -->
+    <!-- Step 3: confirmation -->
     <section class="step" id="stepDone" hidden>
       <h1 tabindex="-1">Vote recorded</h1>
       <p class="intro">Thank you for voting. You can now log out.</p>
@@ -90,6 +95,7 @@
     <p>&copy; 2026 Genese solution</p>
   </footer>
 
+  <!-- Scripts that talk to the server -->
   <script src="api.js"></script>
   <script src="voter.js"></script>
 </body>

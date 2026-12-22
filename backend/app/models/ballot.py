@@ -1,3 +1,4 @@
+# Tables for the ballots and the hash chain
 from app import db
 
 

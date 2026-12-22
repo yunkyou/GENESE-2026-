@@ -5,6 +5,7 @@ from flask_wtf.csrf import CSRFProtect, CSRFError, generate_csrf
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
+# Shared objects, connected to the app in create_app
 db = SQLAlchemy()
 csrf = CSRFProtect()
 # No global limit: one polling terminal serves many voters. Only logins are limited.
