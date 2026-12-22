@@ -1,20 +1,31 @@
-
 import os
+from datetime import timedelta
 from dotenv import load_dotenv
 
 load_dotenv()
 
+PRODUCTION = os.getenv("FLASK_ENV") == "production"
+
+
+def secret(name, dev_default):
+    value = os.getenv(name)
+    if not value and PRODUCTION:
+        raise RuntimeError(f"{name} must be set in production")
+    return value or dev_default
+
 
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "development-only-change-me")
-
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///genese_dev.db"
-    )
-
+    SECRET_KEY = secret("SECRET_KEY", "development-only-change-me")
+    VOTER_HASH_KEY = secret("VOTER_HASH_KEY", "development-only-voter-key")
+    TERMINAL_PIN = secret("TERMINAL_PIN", "1234")
+    DEFAULT_PROVINCE = os.getenv("DEFAULT_PROVINCE", "Ballotia")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///genese_dev.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.getenv("FLASK_ENV") == "production"
+    SESSION_COOKIE_SECURE = PRODUCTION
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    VOTER_LOGIN_LIMIT = os.getenv("VOTER_LOGIN_LIMIT", "60 per minute")
+    ANALYST_LOGIN_LIMIT = os.getenv("ANALYST_LOGIN_LIMIT", "5 per minute")
+    SSE_INTERVAL = 1.0

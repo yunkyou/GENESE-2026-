@@ -1,37 +1,48 @@
-
 from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError, generate_csrf
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 db = SQLAlchemy()
 csrf = CSRFProtect()
-
-limiter = Limiter(
-    key_func=get_remote_address,
-    default_limits=["200 per day", "50 per hour"]
-)
+# No global limit: one polling terminal serves many voters. Only logins are limited.
+limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
 
 
 def create_app(config_class=None):
     app = Flask(__name__)
+    if config_class is None:
+        from config import Config as config_class
+    app.config.from_object(config_class)
 
-    if config_class:
-        app.config.from_object(config_class)
-    else:
-        from config import Config
-        app.config.from_object(Config)
+    if app.config.get("SESSION_COOKIE_SECURE"):  # behind Render's proxy: see the real client IP
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     db.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
 
+    from app import models  # noqa: F401  (registers the tables)
+    from app.routes import voter, analyst, pages
+    app.register_blueprint(voter.bp)
+    app.register_blueprint(analyst.bp)
+    app.register_blueprint(pages.bp)
+
     @app.get("/api/health")
     def health():
-        return jsonify({
-            "status": "success",
-            "message": "Genese E-Voting API is running"
-        }), 200
+        return jsonify(status="success", message="Genese E-Voting API is running")
+
+    @app.get("/api/csrf")
+    def csrf_token():
+        return jsonify(csrf_token=generate_csrf())
+
+    def error(message, code):
+        return jsonify(status="error", message=message), code
+
+    app.register_error_handler(CSRFError, lambda e: error("Security token missing or expired. Refresh the page.", 400))
+    app.register_error_handler(404, lambda e: error("Not found.", 404))
+    app.register_error_handler(429, lambda e: error("Too many attempts. Wait a minute and try again.", 429))
 
     return app
