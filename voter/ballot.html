@@ -27,7 +27,7 @@
           <label class="party" style="--c:#e5484d; --on:#fff">
             <input class="sr-only" type="radio" name="party" value="Red">
             <span class="box">
-              <span class="emblem" aria-hidden="true"></span>
+              <span class="emblem" aria-hidden="true">★</span>
               <span class="pname">Red</span>
             </span>
           </label>
@@ -35,7 +35,7 @@
           <label class="party" style="--c:#1470da; --on:#fff">
             <input class="sr-only" type="radio" name="party" value="Blue">
             <span class="box">
-              <span class="emblem" aria-hidden="true"></span>
+              <span class="emblem" aria-hidden="true">●</span>
               <span class="pname">Blue</span>
             </span>
           </label>
@@ -43,7 +43,7 @@
           <label class="party" style="--c:#e4b841; --on:#2d2b45">
             <input class="sr-only" type="radio" name="party" value="Gold">
             <span class="box">
-              <span class="emblem" aria-hidden="true"></span>
+              <span class="emblem" aria-hidden="true">◆</span>
               <span class="pname">Gold</span>
             </span>
           </label>
@@ -51,7 +51,7 @@
           <label class="party" style="--c:#288b0f; --on:#fff">
             <input class="sr-only" type="radio" name="party" value="Green">
             <span class="box">
-              <span class="emblem" aria-hidden="true"></span>
+              <span class="emblem" aria-hidden="true">▲</span>
               <span class="pname">Green</span>
             </span>
           </label>
@@ -71,6 +71,7 @@
         <span class="pname" id="reviewName"></span>
       </div>
       <p class="warning">Once you confirm, your vote cannot be changed.</p>
+      <p class="error" id="reviewError" role="alert"></p>
       <div class="actions">
         <button class="btn secondary" type="button" id="changeBtn">Change my choice</button>
         <button class="btn" type="button" id="confirmBtn">Confirm vote</button>
@@ -89,6 +90,7 @@
     <p>&copy; 2026 Genese solution</p>
   </footer>
 
+  <script src="api.js"></script>
   <script src="voter.js"></script>
 </body>
 </html>
