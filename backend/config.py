@@ -28,6 +28,8 @@ def database_url():
         if ON_VERCEL:
             raise RuntimeError("DATABASE_URL must be set in Vercel's Environment Variables")
         return "sqlite:///genese_dev.db"  # used only on your own computer
+    if ON_VERCEL and url.startswith('sqlite'):
+        raise RuntimeError('SQLite address in DATABASE_URL. Use the Supabase pooler string')
     if "[YOUR" in url:
         raise RuntimeError("Replace [YOUR-DATABASE-PASSWORD] in DATABASE_URL with the real password")
     # Supabase shows "postgresql://". We name the driver (psycopg2) explicitly,
