@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select your party</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="ballot">
+    <header class="ballot-header">
+      <span class="brand">E-VOTING SYSTEM</span>
+      <a class="logout" href="login.html">Log out</a>
+    </header>
+
+    <!-- Step 1: choose a party -->
+    <section class="step" id="stepSelect">
+      <h1 tabindex="-1">Select your party</h1>
+      <p class="intro">You may vote for <strong>one</strong> party in your registered province.</p>
+
+      <form id="ballotForm" novalidate>
+        <fieldset class="parties">
+          <legend class="sr-only">Choose one party</legend>
+
+          <label class="party" style="--c:#e5484d; --on:#fff">
+            <input class="sr-only" type="radio" name="party" value="Red">
+            <span class="box">
+              <span class="emblem" aria-hidden="true"></span>
+              <span class="pname">Red</span>
+            </span>
+          </label>
+
+          <label class="party" style="--c:#1470da; --on:#fff">
+            <input class="sr-only" type="radio" name="party" value="Blue">
+            <span class="box">
+              <span class="emblem" aria-hidden="true"></span>
+              <span class="pname">Blue</span>
+            </span>
+          </label>
+
+          <label class="party" style="--c:#e4b841; --on:#2d2b45">
+            <input class="sr-only" type="radio" name="party" value="Gold">
+            <span class="box">
+              <span class="emblem" aria-hidden="true"></span>
+              <span class="pname">Gold</span>
+            </span>
+          </label>
+
+          <label class="party" style="--c:#288b0f; --on:#fff">
+            <input class="sr-only" type="radio" name="party" value="Green">
+            <span class="box">
+              <span class="emblem" aria-hidden="true"></span>
+              <span class="pname">Green</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <p class="error" id="ballotError" role="alert" aria-live="polite"></p>
+        <button class="btn" type="submit">Review your vote</button>
+      </form>
+    </section>
+
+    <!-- Step 2: review -->
+    <section class="step" id="stepReview" hidden>
+      <h1 tabindex="-1">Review your vote</h1>
+      <p class="intro">You are voting for:</p>
+      <div class="review-choice">
+        <span class="emblem" id="reviewEmblem" aria-hidden="true"></span>
+        <span class="pname" id="reviewName"></span>
+      </div>
+      <p class="warning">Once you confirm, your vote cannot be changed.</p>
+      <div class="actions">
+        <button class="btn secondary" type="button" id="changeBtn">Change my choice</button>
+        <button class="btn" type="button" id="confirmBtn">Confirm vote</button>
+      </div>
+    </section>
+
+    <!-- Step 3: done -->
+    <section class="step" id="stepDone" hidden>
+      <h1 tabindex="-1">Vote recorded</h1>
+      <p class="intro">Thank you for voting. You can now log out.</p>
+      <a class="btn" href="login.html">Log out</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Genese solution</p>
+  </footer>
+
+  <script src="voter.js"></script>
+</body>
+</html>

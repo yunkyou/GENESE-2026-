@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Election Audit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Boxicons for the icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="analyst.css">
+  <link rel="stylesheet" href="audit.css">
+</head>
+<body>
+
+  <nav class="sidebar">
+    <header>
+      <div class="header-text text">
+        <span class="name">Genese</span>
+        <span class="profession">E-voting System</span>
+      </div>
+      <i class="bx bx-chevron-right toggle" role="button" aria-label="Toggle sidebar"></i>
+    </header>
+
+    <div class="menu-bar">
+      <div class="menu">
+        <ul class="menu-links">
+          <li><a href="dashboard.html"><i class="bx bx-home-alt icon"></i><span class="text">Dashboard</span></a></li>
+          <li><a href="provincial_analytics.html"><i class="bx bx-bar-chart-alt-2 icon"></i><span class="text">Provincial Overview</span></a></li>
+          <li><a href="audit_logs.html" class="active" aria-current="page"><i class="bx bx-pie-chart-alt icon"></i><span class="text">Audit Logs</span></a></li>
+        </ul>
+      </div>
+
+      <div class="bottom-content">
+        <li><a href="#"><i class="bx bx-cog icon"></i><span class="text">Settings</span></a></li>
+        <li><a href="analyst_Login.html"><i class="bx bx-log-out icon"></i><span class="text">Logout</span></a></li>
+      </div>
+    </div>
+  </nav>
+
+  <section class="home">
+    <div class="home-header">
+      <h1 class="page-title">Election Audit</h1>
+      <div class="home-status">
+        <span class="live">Live</span>
+        <span id="lastVerified">Last verified just now</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <!-- System integrity AND audit action -->
+      <section class="card stat wide">
+        <p class="label">System integrity</p>
+        <div class="integrity-row">
+          <span class="badge ok" id="integrityBadge" role="status">
+            <span id="integrityIcon" aria-hidden="true">&#10003;</span>
+            <span id="integrityText">SYSTEM VERIFIED</span>
+          </span>
+          <button class="audit-btn" id="auditBtn" type="button">Run audit</button>
+        </div>
+        <p class="integrity-note" id="integrityNote"></p>
+
+        <div class="audit-progress" id="auditProgress" hidden>
+          <p class="sub" id="auditStep" aria-live="polite"></p>
+          <div class="bar" aria-hidden="true"><i id="auditBar" style="width:0%; background: var(--primary-color)"></i></div>
+        </div>
+      </section>
+
+      <!-- Hash chain -->
+      <section class="card stat">
+        <p class="label">Hash chain status</p>
+        <p class="value status ok" id="hashChain">VALID</p>
+        <p class="note">Each ballot is linked to the one before it.</p>
+      </section>
+
+      <!--  recorded Ballots -->
+      <section class="card stat">
+        <p class="label">Ballots recorded</p>
+        <p class="value" id="ballots">0</p>
+      </section>
+
+      <!-- voters who voted -->
+      <section class="card stat">
+        <p class="label">Voters marked as voted</p>
+        <p class="value" id="voted">0</p>
+        <p class="match ok" id="matchNote"></p>
+      </section>
+    </div>
+
+    <!-- Recent events -->
+    <section class="card">
+      <h2>Recent system events</h2>
+      <p class="sub">Newest first</p>
+      <ul class="events" id="events"></ul>
+    </section>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Genese solution</p>
+  </footer>
+
+  <script src="analytic_script.js"></script>
+</body>
+</html>

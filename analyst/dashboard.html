@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Boxicons for the icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="analyst.css">
+</head>
+<body>
+
+  <nav class="sidebar">
+    <header>
+      <div class="header-text text">
+        <span class="name">Genese</span>
+        <span class="profession">E-voting System</span>
+      </div>
+      <i class="bx bx-chevron-right toggle" role="button" aria-label="Toggle sidebar"></i>
+    </header>
+
+    <div class="menu-bar">
+      <div class="menu">
+        <ul class="menu-links">
+          <li><a href="dashboard.html"><i class="bx bx-home-alt icon"></i><span class="text">Dashboard</span></a></li>
+          <li><a href="provincial_analytics.html"><i class="bx bx-bar-chart-alt-2 icon"></i><span class="text">Provincial Overview</span></a></li>
+          <li><a href="audit_logs.html"><i class="bx bx-pie-chart-alt icon"></i><span class="text">Audit Logs
+          </span></a></li>
+        </ul>
+      </div>   
+
+      <div class="bottom-content">
+        <li><a href="analyst_Login.html"><i class="bx bx-log-out icon"></i><span class="text">Logout</span></a></li>
+      </div>
+    </div>
+  </nav>
+
+  <section class="home">
+    <div class="home-header">   
+      <h1 class="page-title">Election overview</h1>
+      <div class="home-status">
+        <span class="live">Live</span>
+        <span id="updated">Updated just now</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Turnout vs registered voters -->
+      <section class="card">
+        <h2>Turnout</h2>
+        <p class="sub">Votes cast compared with registered voters</p>
+        <div class="chart-wrap">
+          <canvas id="turnoutChart" aria-label="Turnout doughnut chart" role="img"></canvas>
+          <div class="center"><span class="big" id="turnoutPct">0%</span><span class="small">of registered voters</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><b id="factCast">0</b><span>Votes cast</span></div>
+          <div class="fact"><b id="factReg">0</b><span>Registered voters</span></div>
+        </div>
+      </section>
+
+      <!-- Votes per party -->
+      <section class="card">
+        <h2>Votes per party</h2>
+        <p class="sub">Share of all votes cast</p>
+        <div class="chart-wrap">
+          <canvas id="partyChart" aria-label="Votes per party doughnut chart" role="img"></canvas>
+          <div class="center"><span class="big" id="totalVotes">0</span><span class="small">total votes</span></div>
+        </div>
+        <div class="facts" id="partyFacts"></div>
+      </section>
+
+      <!-- Live ranking -->
+      <section class="card">
+        <h2>Live ranking</h2>
+        <p class="sub">Ordered by votes, updates as results come in</p>
+        <ol class="rank" id="ranking"></ol>
+      </section>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Genese solution</p>
+  </footer>
+
+  <!-- Chart.js must load before the dashboard script -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="analytic_script.js"></script>
+</body>
+</html>

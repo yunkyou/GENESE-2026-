@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm your vote</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="ballot">
+    <header class="ballot-header">
+      <span class="brand">E-VOTING SYSTEM</span>
+    </header>
+
+    <section class="step">
+      <h1 id="pageHeading" tabindex="-1">Confirm your vote</h1>
+      <p class="intro">You have selected:</p>
+
+      <div class="chosen" id="chosen">
+        <span class="pname" id="chosenName"></span>
+        <span class="emblem" id="chosenEmblem" aria-hidden="true"></span>
+      </div>
+
+      <p class="warning">Your vote cannot be changed after submission.</p>
+
+      <p class="error" id="voteError" role="alert" aria-live="polite"></p>
+
+      <div class="actions" id="actions">
+        <button class="btn" type="button" id="confirmBtn">Confirm vote</button>
+        <a class="btn secondary" id="cancelBtn" href="ballot.html">Cancel</a>
+      </div>
+      <a class="text-link" id="logoutLink" href="login.html" hidden>Log out</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Genese solution</p>
+  </footer>
+
+  <script src="confirm.js"></script>
+</body>
+</html>

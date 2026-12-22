@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="login-card">
+    <!-- Role switch: this page is the voter page, so it links to the analyst page -->
+     
+    <a class="role-switch" href="../analyst/analyst_Login.html" data-role="voter" aria-label="Switch to analyst login">
+      <span class="thumb"></span>
+      <span class="opt opt-left">Voter</span>
+      <span class="opt opt-right">Analyst</span>
+      
+    </a>
+
+    <h1>Voter login</h1>
+    <p class="intro">Sign in to cast your vote.</p>
+
+    <form id="loginForm" href="ballot.html" novalidate>
+      <label for="identifier">ID number</label>
+      <input id="identifier" name="identifier" type="text" inputmode="numeric" autocomplete="username" placeholder="Enter your ID number" required>
+
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <button type="button" id="showPassword" aria-label="Show password">Show</button>
+      </div>
+
+      <p class="error" id="formError" role="alert" aria-live="polite"></p>
+      <button class="submit" type="submit">Log in as voter</button>
+    </form>
+  </main>
+
+  <footer>
+    
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
