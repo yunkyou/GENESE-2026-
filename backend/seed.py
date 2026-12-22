@@ -1,6 +1,8 @@
 """Usage: python seed.py path/to/hackathonData.xlsx [--reset]"""
 import argparse
 
+from sqlalchemy import text
+
 from app import create_app, db
 from app.models import Voter, Analyst, Ballot, ChainHead
 from app.services.cleaning import load_voters, load_analysts, hash_voter_id, hash_password
@@ -11,7 +13,14 @@ def seed(app, path, reset=False):
     with app.app_context():
         if reset:
             db.drop_all()
-        db.create_all()
+        db.create_all()  # create any table that does not exist yet
+        # Supabase also exposes tables through its own web API. Row Level Security
+        # with no policies blocks that route. This app is not affected, because it
+        # connects as the table owner.
+        if db.engine.dialect.name == "postgresql":
+            for table in db.metadata.tables:
+                db.session.execute(text(f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY'))
+            db.session.commit()
         if db.session.query(Voter).first() or db.session.query(Ballot).first():
             raise SystemExit("Database already has data. Use --reset to wipe it.")
         voters, report = load_voters(path)

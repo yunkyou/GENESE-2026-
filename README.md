@@ -13,6 +13,12 @@ DEMOCRACY LAND E-VOTING SYSTEM 2026
 Production: `gunicorn -w 1 --threads 16 run:app`, with MySQL and `mysql_grants.sql`.
 Changing SECRET_KEY breaks verification of stored ballots. Changing VOTER_HASH_KEY stops voter lookup.
 
+## Deploy on Vercel with Supabase
+1. In Vercel, under Settings > Environment Variables, set `DATABASE_URL`, `SECRET_KEY`, `VOTER_HASH_KEY` and `TERMINAL_PIN`.
+2. Put the same values in `backend/.env` on your computer.
+3. Load the data once from your computer: `cd backend`, then `python seed.py ../notebooks/hackathonData.xlsx`.
+4. Redeploy in Vercel.
+
 ## API
 POSTs send JSON with an `X-CSRFToken` header from `GET /api/csrf`. Errors return `{status, message}`.
 

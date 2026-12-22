@@ -28,3 +28,5 @@ pandas==3.0.6
 openpyxl==3.1.5
 cryptography==50.0.2
 gunicorn==27.0.1
+# PostgreSQL driver: needed to talk to Supabase
+psycopg2-binary==2.9.11
