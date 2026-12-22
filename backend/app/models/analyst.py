@@ -1,6 +1,7 @@
 from app import db
 
 
+# People who may see results. Passwords are bcrypt hashes.
 class Analyst(db.Model):
     __tablename__ = "analysts"
 

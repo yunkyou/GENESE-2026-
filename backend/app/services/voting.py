@@ -14,12 +14,14 @@ class AlreadyVoted(Exception):
     pass
 
 
+# Each ballot's hash includes the one before it, forming a chain
 def _ballot_hash(seq, ballot_id, province, party, prev_hash):
     # Keyed, so someone who can edit the database cannot recompute the chain.
     message = f"{seq}|{ballot_id}|{province}|{party}|{prev_hash}".encode()
     return hmac.new(current_app.config["SECRET_KEY"].encode(), message, hashlib.sha256).hexdigest()
 
 
+# Core voting logic
 def cast_vote(voter_pk, party):
     """Mark the voter and store the ballot in one transaction."""
     db.session.rollback()  # start a fresh transaction
@@ -49,6 +51,7 @@ def cast_vote(voter_pk, party):
         raise
 
 
+# Totals, turnout and ranking for one group
 def _summary(registered, votes):
     cast = sum(votes.values())
     ranking = sorted(({"party": p, "votes": v} for p, v in votes.items()), key=lambda r: -r["votes"])
@@ -57,6 +60,7 @@ def _summary(registered, votes):
             "votes": votes, "ranking": ranking}
 
 
+# Counts per province and overall
 def results():
     """Aggregates only."""
     registered = dict(db.session.execute(
@@ -70,6 +74,7 @@ def results():
     return {"overall": overall, "provinces": provinces}
 
 
+# Recalculate every hash and compare ballots with voters marked as voted
 def audit_chain():
     prev_hash, count, broken_at = "0" * 64, 0, None
     for b in db.session.scalars(select(Ballot).order_by(Ballot.seq)):

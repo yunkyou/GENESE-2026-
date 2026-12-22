@@ -1,103 +1,83 @@
-// side bar
-const body = document.querySelector("body");
-const sidebar = body.querySelector(".sidebar");
-const toggle = body.querySelector(".toggle");
-const modeSwitch = body.querySelector(".toggle-switch");
-const modeText = body.querySelector(".mode-text");
-
-// Collapse / expand
-toggle.addEventListener("click", () => sidebar.classList.toggle("close"));
-
-/* ===================== Data ===================== */
-// Sample numbers: replace with real results for each province.
-const parties = [
-  { name: "Blue",  color: "#1470da" },
-  { name: "Red",   color: "#e5484d" },
-  { name: "Gold",  color: "#e4b841" },
-  { name: "Green", color: "#288b0f" },
-];
-
-const provinces = {
-  Ballotia:   { registered: 3200, votes: { Blue: 820, Red: 640, Gold: 380, Green: 260 } },
-  Liberia:    { registered: 2800, votes: { Blue: 540, Red: 610, Gold: 420, Green: 230 } },
-  Votara:     { registered: 4100, votes: { Blue: 700, Red: 560, Gold: 910, Green: 480 } },
-  Franchisia: { registered: 2500, votes: { Blue: 380, Red: 330, Gold: 290, Green: 470 } },
-};
-
-/* ===================== Helpers ===================== */
+// Dashboard: shows live results from the API. Analysts only ever receive totals.
 const $ = (id) => document.getElementById(id);
+const colors = { Red: "#e5484d", Blue: "#1470da", Gold: "#e4b841", Green: "#288b0f" };
 const fmt = (n) => n.toLocaleString("en-ZA");
-const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
+let chart;
 
-/* ===================== Bar chart ===================== */
-const chart = new Chart($("resultsChart"), {
-  type: "bar",
-  data: {
-    labels: parties.map((p) => p.name),
-    datasets: [{ data: [], backgroundColor: parties.map((p) => p.color), borderRadius: 6, maxBarThickness: 70 }],
-  },
-  options: {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    animation: { duration: 500 },
-    scales: {
-      x: { grid: { display: false }, ticks: { color: css("--text-color") } },
-      y: { beginAtZero: true, ticks: { precision: 0, color: css("--text-color") }, grid: { color: css("--track-color") } },
-    },
-  },
-});
-
-/* ===================== Show a province ===================== */
-function showProvince(name) {
-  const p = provinces[name];
-  const cast = Object.values(p.votes).reduce((sum, v) => sum + v, 0);
-  const pct = (cast / p.registered) * 100;
-
-  // Statistics
-  $("provinceName").textContent = name;
-  $("registered").textContent = fmt(p.registered);
-  $("cast").textContent = fmt(cast);
-  $("turnout").textContent = pct.toFixed(1) + "%";
-  $("turnoutBar").style.width = pct + "%";
-
-  // Chart
-  chart.data.datasets[0].data = parties.map((x) => p.votes[x.name]);
-  chart.update();
-
-  // Ranking
-  const ranked = parties.map((x) => ({ ...x, votes: p.votes[x.name] })).sort((a, b) => b.votes - a.votes);
-  const top = ranked[0].votes || 1;
-  $("ranking").innerHTML = ranked
-    .map(
-      (x, i) => `<li>
-        <span class="pos">${i + 1}</span>
-        <span class="pname"><span class="dot" style="background:${x.color}"></span>${x.name}</span>
-        <span class="pvotes">${fmt(x.votes)} (${((x.votes / cast) * 100).toFixed(1)}%)</span>
-        <span class="bar"><i style="width:${(x.votes / top) * 100}%; background:${x.color}"></i></span>
-      </li>`
-    )
-    .join("");
-
-  // Tabs
-  document.querySelectorAll(".tab").forEach((tab) => {
-    const selected = tab.dataset.province === name;
-    tab.setAttribute("aria-selected", selected);
-    tab.tabIndex = selected ? 0 : -1;
-  });
+// Ranked list with a bar for each party
+function rankingHtml(group) {
+  return group.ranking.map(({ party, votes }) => {
+    const share = group.votes_cast ? (100 * votes) / group.votes_cast : 0;
+    return `<div class="row"><span>${party}</span><span>${fmt(votes)} (${share.toFixed(1)}%)</span>
+      <i><b style="width:${share}%;background:${colors[party]}"></b></i></div>`;
+  }).join("");
 }
 
-/* ===================== Tabs ===================== */
-const tabs = [...document.querySelectorAll(".tab")];
-tabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => showProvince(tab.dataset.province));
+// Who is ahead, including ties and no votes yet
+function leader({ ranking }) {
+  if (!ranking[0].votes) return "No votes yet";
+  return ranking[0].votes === ranking[1].votes ? "Tie" : ranking[0].party;
+}
 
-  // Left / Right arrow keys move between tabs
-  tab.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-    next.focus();
-    showProvince(next.dataset.province);
+// Redraw everything when new results arrive
+function render({ overall, provinces }) {
+  const kpis = [["Registered voters", fmt(overall.registered)], ["Votes cast", fmt(overall.votes_cast)],
+                ["Turnout", overall.turnout + "%"], ["Leading party", leader(overall)]];
+  $("kpis").innerHTML = kpis.map(([label, value]) => `<div class="card"><b>${value}</b>${label}</div>`).join("");
+  $("ranking").innerHTML = rankingHtml(overall);
+  $("provinceCards").innerHTML = Object.entries(provinces).map(([name, p]) =>
+    `<div class="card"><h2>${name}</h2>
+     <p class="sub">${fmt(p.votes_cast)} of ${fmt(p.registered)} voted (${p.turnout}%). Leading: ${leader(p)}</p>
+     ${rankingHtml(p)}</div>`).join("");
+
+  // Bar chart (skipped if the Chart.js library could not load)
+  if (!window.Chart) return;
+  const names = Object.keys(colors);
+  chart ??= new Chart($("chart"), {
+    type: "bar",
+    data: { labels: names, datasets: [{ data: [], backgroundColor: names.map((n) => colors[n]) }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+               scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
   });
+  chart.data.datasets[0].data = names.map((n) => overall.votes[n]);
+  chart.update();
+}
+
+// Show the tab named in the address, e.g. #audit
+function showView() {
+  const view = ["provinces", "audit"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  document.querySelectorAll("main section").forEach((s) => (s.hidden = s.id !== view));
+  document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + view));
+  if (view === "audit") loadLogs();
+}
+
+async function loadLogs() {
+  const { logs } = await api("/api/analyst/audit-logs");
+  $("logs").innerHTML = logs.map((l) => `<li>${l.event.replaceAll("_", " ")}
+    <span>${new Date(l.at.includes("+") ? l.at : l.at + "Z").toLocaleString("en-ZA")}</span></li>`).join("");
+}
+
+// Tamper check button
+$("auditBtn").addEventListener("click", async () => {
+  const report = await api("/api/analyst/audit");
+  $("auditResult").textContent = report.intact
+    ? "✔ Passed. No ballot has been changed or removed."
+    : "✖ Failed. The stored ballots do not match the original record.";
+  $("auditResult").className = report.intact ? "ok" : "bad";
+  loadLogs();
 });
 
-showProvince("Ballotia");
+// Live updates: the server pushes new totals over one open connection
+const stream = new EventSource("/api/analyst/stream");
+stream.onmessage = (event) => {
+  render(JSON.parse(event.data));
+  $("status").textContent = "● Live";
+};
+stream.onerror = async () => {
+  $("status").textContent = "Reconnecting…";
+  // If the session has ended, go back to the login page
+  try { await api("/api/analyst/results"); } catch { location.href = "analyst_Login.html"; }
+};
+
+window.addEventListener("hashchange", showView);
+showView();

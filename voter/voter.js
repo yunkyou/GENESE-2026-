@@ -1,3 +1,4 @@
+// Ballot page: choose, review, confirm
 const $ = (id) => document.getElementById(id);
 let choice = null;
 
@@ -17,6 +18,7 @@ window.addEventListener("pageshow", async () => {
   }
 });
 
+// Step 1 to 2: show the choice for review
 $("ballotForm").addEventListener("submit", (e) => {
   e.preventDefault();
   choice = document.querySelector('input[name="party"]:checked');
@@ -32,6 +34,7 @@ $("ballotForm").addEventListener("submit", (e) => {
 
 $("changeBtn").addEventListener("click", () => show("stepSelect"));
 
+// Step 2 to 3: send the vote to the server
 $("confirmBtn").addEventListener("click", async () => {
   $("confirmBtn").disabled = true;
   try {

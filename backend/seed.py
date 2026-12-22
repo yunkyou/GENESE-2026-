@@ -6,6 +6,7 @@ from app.models import Voter, Analyst, Ballot, ChainHead
 from app.services.cleaning import load_voters, load_analysts, hash_voter_id, hash_password
 
 
+# Create the tables and load the cleaned spreadsheet
 def seed(app, path, reset=False):
     with app.app_context():
         if reset:

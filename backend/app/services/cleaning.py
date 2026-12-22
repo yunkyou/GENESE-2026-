@@ -5,23 +5,28 @@ import hmac
 import bcrypt
 import pandas as pd
 
+# The only provinces and parties the DEC allows
 PROVINCES = ["Ballotia", "Liberia", "Votara", "Franchisia"]
 PARTIES = ["Red", "Blue", "Gold", "Green"]
 
 
+# Tidy a numeric ID. Returns an empty string if it is invalid.
 def normalise_id(value, width):
     text = str(value).strip().replace(" ", "").removesuffix(".0")
     return text.zfill(width) if text.isdigit() and len(text) <= width else ""
 
 
+# Same ID always gives the same hash, so we can look voters up
 def hash_voter_id(id_number, key):
     return hmac.new(key.encode(), id_number.encode(), hashlib.sha256).hexdigest()
 
 
+# Slow, salted hash for passwords
 def hash_password(password):
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+# Clean the Voter Data sheet and report what was dropped
 def load_voters(path):
     df = pd.read_excel(path, sheet_name="Voter Data", dtype=str)
     df["Id"] = df["Id"].fillna("").map(lambda v: normalise_id(v, 13))
@@ -38,6 +43,7 @@ def load_voters(path):
     return unique[["Id", "Province"]], report
 
 
+# Clean the Analyst Data sheet
 def load_analysts(path):
     df = pd.read_excel(path, sheet_name="Analyst Data", dtype=str).fillna("")
     for column in ["Name", "Surname", "Password"]:

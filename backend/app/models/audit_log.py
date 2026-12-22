@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from app import db
 
 
+# History of analyst and system events. Never records who voted for what.
 class AuditLog(db.Model):
     __tablename__ = "audit_logs"
 

@@ -6,6 +6,7 @@ from app.models import Voter
 from app.services.cleaning import PROVINCES, PARTIES, normalise_id, hash_voter_id
 from app.services.voting import cast_vote, AlreadyVoted
 
+# Voter endpoints
 bp = Blueprint("voter", __name__, url_prefix="/api")
 
 
@@ -13,6 +14,7 @@ def fail(message, code):
     return jsonify(status="error", message=message), code
 
 
+# The province this voting terminal is in
 def terminal_province():
     return session.get("terminal") or current_app.config["DEFAULT_PROVINCE"]
 
@@ -30,6 +32,7 @@ def body():
     return data if isinstance(data, dict) else {}
 
 
+# Analysts may not use the voter side
 @bp.before_request
 def block_analysts():
     if session.get("role") == "analyst" and request.endpoint != "voter.logout":
@@ -41,6 +44,7 @@ def get_terminal():
     return jsonify(province=terminal_province(), provinces=PROVINCES)
 
 
+# Change the terminal's province (needs the PIN)
 @bp.post("/terminal")
 @limiter.limit("10 per minute")
 def set_terminal():
@@ -54,6 +58,7 @@ def set_terminal():
     return jsonify(status="success", province=data["province"])
 
 
+# Check the voter is registered, has not voted and is in the right province
 @bp.post("/voter/login")
 @limiter.limit(lambda: current_app.config["VOTER_LOGIN_LIMIT"])
 def login():
@@ -81,6 +86,7 @@ def current():
     return jsonify(status="success", province=session["province"], parties=PARTIES)
 
 
+# Record one vote, then log the voter out
 @bp.post("/voter/vote")
 def vote():
     if session.get("role") != "voter":

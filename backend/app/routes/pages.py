@@ -19,6 +19,7 @@ def voter_files(filename):
     return send_from_directory(ROOT / "voter", filename)
 
 
+# Dashboard pages require an analyst login
 @bp.get("/analyst/<path:filename>")
 def analyst_files(filename):
     is_page = filename.lower().endswith((".html", ".htm"))

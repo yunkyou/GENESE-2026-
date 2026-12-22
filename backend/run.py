@@ -1,3 +1,4 @@
+# Starts the server: python run.py
 import os
 from app import create_app
 

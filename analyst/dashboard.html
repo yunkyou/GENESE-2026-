@@ -1,91 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Boxicons for the icons -->
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="analyst.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Election watch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="analyst.css">
 </head>
 <body>
+  <!-- Header: title, view tabs and logout -->
+  <header class="top">
+    <div><h1>Election watch</h1><p>Democracy Land provincial elections 2026</p></div>
+    <nav class="tabs">
+      <a href="#overview">Overview</a><a href="#provinces">Provinces</a><a href="#audit">Audit</a>
+    </nav>
+    <a class="btn" href="analyst_Login.html">Log out</a>
+  </header>
 
-  <nav class="sidebar">
-    <header>
-      <div class="header-text text">
-        <span class="name">Genese</span>
-        <span class="profession">E-voting System</span>
-      </div>
-      <i class="bx bx-chevron-right toggle" role="button" aria-label="Toggle sidebar"></i>
-    </header>
+  <main>
+    <p class="status" id="status">Connecting…</p>
 
-    <div class="menu-bar">
-      <div class="menu">
-        <ul class="menu-links">
-          <li><a href="dashboard.html"><i class="bx bx-home-alt icon"></i><span class="text">Dashboard</span></a></li>
-          <li><a href="provincial_analytics.html"><i class="bx bx-bar-chart-alt-2 icon"></i><span class="text">Provincial Overview</span></a></li>
-          <li><a href="audit_logs.html"><i class="bx bx-pie-chart-alt icon"></i><span class="text">Audit Logs
-          </span></a></li>
-        </ul>
-      </div>   
+    <!-- View 1: national totals -->
+    <section id="overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>Votes per party</h2><div class="chart"><canvas id="chart"></canvas></div></div>
+      <div class="card"><h2>Live ranking</h2><div id="ranking"></div></div>
+    </section>
 
-      <div class="bottom-content">
-        <li><a href="analyst_Login.html"><i class="bx bx-log-out icon"></i><span class="text">Logout</span></a></li>
-      </div>
-    </div>
-  </nav>
+    <!-- View 2: one card per province -->
+    <section id="provinces" hidden><div class="grid" id="provinceCards"></div></section>
 
-  <section class="home">
-    <div class="home-header">   
-      <h1 class="page-title">Election overview</h1>
-      <div class="home-status">
-        <span class="live">Live</span>
-        <span id="updated">Updated just now</span>
-      </div>
-    </div>
+    <!-- View 3: tamper check and event history -->
+    <section id="audit" hidden>
+      <div class="card"><h2>Is the count intact?</h2>
+        <button class="btn primary" id="auditBtn">Audit election</button>
+        <p id="auditResult" role="status"></p></div>
+      <div class="card"><h2>Recent events</h2><ul id="logs"></ul></div>
+    </section>
+  </main>
 
-    <div class="grid">
-      <!-- Turnout vs registered voters -->
-      <section class="card">
-        <h2>Turnout</h2>
-        <p class="sub">Votes cast compared with registered voters</p>
-        <div class="chart-wrap">
-          <canvas id="turnoutChart" aria-label="Turnout doughnut chart" role="img"></canvas>
-          <div class="center"><span class="big" id="turnoutPct">0%</span><span class="small">of registered voters</span></div>
-        </div>
-        <div class="facts">
-          <div class="fact"><b id="factCast">0</b><span>Votes cast</span></div>
-          <div class="fact"><b id="factReg">0</b><span>Registered voters</span></div>
-        </div>
-      </section>
-
-      <!-- Votes per party -->
-      <section class="card">
-        <h2>Votes per party</h2>
-        <p class="sub">Share of all votes cast</p>
-        <div class="chart-wrap">
-          <canvas id="partyChart" aria-label="Votes per party doughnut chart" role="img"></canvas>
-          <div class="center"><span class="big" id="totalVotes">0</span><span class="small">total votes</span></div>
-        </div>
-        <div class="facts" id="partyFacts"></div>
-      </section>
-
-      <!-- Live rankings -->
-      <section class="card">
-        <h2>Live ranking</h2>
-        <p class="sub">Ordered by votes, updates as results come in</p>
-        <ol class="rank" id="ranking"></ol>
-      </section>
-    </div>
-  </section>
-
-  <footer>
-    <p>&copy; 2026 Genese solution</p>
-  </footer>
-
-  <!-- Chart.js must load before the dashboard script -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../voter/api.js"></script>
   <script src="analytic_script.js"></script>
 </body>
 </html>

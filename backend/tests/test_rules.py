@@ -12,6 +12,7 @@ IN_B, IN_L = "9001015000001", "9001015000002"
 
 
 @pytest.fixture
+# A fresh app with made-up data for each test
 def app(tmp_path):
     xlsx = tmp_path / "data.xlsx"
     with pd.ExcelWriter(xlsx) as w:
@@ -39,6 +40,7 @@ def analyst(app):
     return c
 
 
+# A voter votes once and it is counted
 def test_vote_once_and_counted(app):
     c = app.test_client()
     assert login(c).status_code == 200
@@ -49,6 +51,7 @@ def test_vote_once_and_counted(app):
     assert a.get("/api/analyst/audit").json["intact"]
 
 
+# Unregistered, wrong province and wrong role are refused
 def test_refusals_and_roles(app):
     c = app.test_client()
     assert login(c, "1111111111111").status_code == 404
@@ -58,6 +61,7 @@ def test_refusals_and_roles(app):
     assert analyst(app).get("/api/voter/session").status_code == 403
 
 
+# Five requests at once still give only one vote
 def test_simultaneous_double_vote(app):
     clients = [app.test_client() for _ in range(5)]
     for c in clients:
@@ -72,6 +76,7 @@ def test_simultaneous_double_vote(app):
 
 
 @pytest.mark.parametrize("sql", ["UPDATE ballots SET party='Gold'", "DELETE FROM ballots"])
+# Editing or deleting a ballot fails the audit
 def test_tampering_detected(app, sql):
     c = app.test_client()
     login(c)
@@ -82,6 +87,7 @@ def test_tampering_detected(app, sql):
     assert not analyst(app).get("/api/analyst/audit").json["intact"]
 
 
+# Requests without a token are rejected; live stream works
 def test_csrf_and_stream(app):
     app.config["WTF_CSRF_ENABLED"] = True
     c = app.test_client()

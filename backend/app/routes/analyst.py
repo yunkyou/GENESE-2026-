@@ -11,6 +11,7 @@ from app.routes.voter import fail, body, end_session
 from app.services.cleaning import hash_password
 from app.services.voting import results, audit_chain
 
+# Analyst endpoints
 bp = Blueprint("analyst", __name__, url_prefix="/api/analyst")
 DUMMY_HASH = hash_password("timing-equaliser")
 
@@ -21,12 +22,14 @@ def log(event):
     db.session.commit()
 
 
+# Everything except login needs an analyst session
 @bp.before_request
 def require_analyst():
     if request.endpoint != "analyst.login" and session.get("role") != "analyst":
         return fail("Analyst login required.", 401)
 
 
+# Check ID and password. The error never says which one was wrong.
 @bp.post("/login")
 @limiter.limit(lambda: current_app.config["ANALYST_LOGIN_LIMIT"])
 def login():
@@ -54,6 +57,7 @@ def get_results():
     return jsonify(results())
 
 
+# Live results pushed to the dashboard (Server-Sent Events)
 @bp.get("/stream")
 def stream():
     interval = current_app.config["SSE_INTERVAL"]
@@ -71,6 +75,7 @@ def stream():
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+# Run the tamper check
 @bp.get("/audit")
 def audit():
     report = audit_chain()

@@ -1,3 +1,4 @@
+# Settings for the app. Secret values come from the .env file, never from the code.
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
@@ -7,6 +8,7 @@ load_dotenv()
 PRODUCTION = os.getenv("FLASK_ENV") == "production"
 
 
+# Read a secret. In production, stop if it is missing.
 def secret(name, dev_default):
     value = os.getenv(name)
     if not value and PRODUCTION:
@@ -14,6 +16,7 @@ def secret(name, dev_default):
     return value or dev_default
 
 
+# All Flask settings
 class Config:
     SECRET_KEY = secret("SECRET_KEY", "development-only-change-me")
     VOTER_HASH_KEY = secret("VOTER_HASH_KEY", "development-only-voter-key")
@@ -22,6 +25,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///genese_dev.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    # Protect the login cookie from scripts and other sites
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = PRODUCTION

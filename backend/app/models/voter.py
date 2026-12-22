@@ -1,6 +1,7 @@
 from app import db
 
 
+# Voter register. Only a keyed hash of each ID is stored.
 class Voter(db.Model):
     __tablename__ = "voters"
 
