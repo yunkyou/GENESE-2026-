@@ -22,11 +22,12 @@ class Config:
     VOTER_HASH_KEY = secret("VOTER_HASH_KEY", "development-only-voter-key")
     TERMINAL_PIN = secret("TERMINAL_PIN", "1234")
     DEFAULT_PROVINCE = os.getenv("DEFAULT_PROVINCE", "Ballotia")
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///genese_dev.db")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///genese_dev.db").replace(
+        "mysql://", "mysql+pymysql://", 1)  # accept the address as Railway shows it
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     # Protect the login cookie from scripts and other sites
-    # Netlify forwards requests to Render, so the Referer and Host differ.
+    # The host's proxy can make the Referer and Host differ.
     # The CSRF token is still required.
     WTF_CSRF_SSL_STRICT = False
     SESSION_COOKIE_HTTPONLY = True

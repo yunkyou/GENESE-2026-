@@ -102,7 +102,7 @@ def test_csrf_and_stream(app):
     assert b"overall" in (first if isinstance(first, bytes) else first.encode())
 
 
-# Behind Netlify the browser's address differs from the server's
+# Behind a proxy the browser's address can differ from the server's
 def test_login_through_proxy(app):
     app.config["WTF_CSRF_ENABLED"] = True
     c = app.test_client()

@@ -68,7 +68,7 @@ $("auditBtn").addEventListener("click", async () => {
   loadLogs();
 });
 
-// Live updates: ask for new totals every 2 seconds (works through Netlify)
+// Live updates: ask for new totals every 2 seconds (works on Vercel)
 async function poll() {
   try {
     render(await api("/api/analyst/results"));

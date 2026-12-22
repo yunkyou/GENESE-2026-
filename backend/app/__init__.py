@@ -10,13 +10,7 @@ db = SQLAlchemy()
 csrf = CSRFProtect()
 # No global limit: one polling terminal serves many voters. Only logins are limited.
 
-
-def client_ip():
-    # Netlify passes the visitor's real address in this header
-    return request.headers.get("x-nf-client-connection-ip") or get_remote_address()
-
-
-limiter = Limiter(key_func=client_ip, storage_uri="memory://")
+limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
 
 
 # App factory, so tests can build the app with their own settings
@@ -26,7 +20,7 @@ def create_app(config_class=None):
         from config import Config as config_class
     app.config.from_object(config_class)
 
-    if app.config.get("SESSION_COOKIE_SECURE"):  # behind Render's proxy: see the real client IP
+    if app.config.get("SESSION_COOKIE_SECURE"):  # behind Vercel's proxy: see the real client IP
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
@@ -43,7 +37,7 @@ def create_app(config_class=None):
     app.register_blueprint(pages.bp)
 
     # Quick check that the server is running
-    # API answers must never be cached by Netlify or the browser
+    # API answers must never be cached by the host or the browser
     @app.after_request
     def no_cache(response):
         if request.path.startswith("/api/"):
