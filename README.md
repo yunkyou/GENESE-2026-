@@ -1,0 +1,2 @@
+# DEC E-Voting System Hackathon Challenge GENESE-2026-
+DEMOCRACY LAND E-VOTING SYSTEM 2026
