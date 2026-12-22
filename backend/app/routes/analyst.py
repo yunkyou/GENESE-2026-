@@ -32,6 +32,8 @@ def require_analyst():
 # Check ID and password. The error never says which one was wrong.
 @bp.post("/login")
 @limiter.limit(lambda: current_app.config["ANALYST_LOGIN_LIMIT"])
+# Second limit per analyst ID, so changing address does not allow more guesses
+@limiter.limit("10 per minute", key_func=lambda: str(body().get("analyst_id", "")).upper())
 def login():
     data = body()
     analyst_id = str(data.get("analyst_id", "")).strip()

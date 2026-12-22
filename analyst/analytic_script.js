@@ -67,17 +67,19 @@ $("auditBtn").addEventListener("click", async () => {
   loadLogs();
 });
 
-// Live updates: the server pushes new totals over one open connection
-const stream = new EventSource("/api/analyst/stream");
-stream.onmessage = (event) => {
-  render(JSON.parse(event.data));
-  $("status").textContent = "● Live";
-};
-stream.onerror = async () => {
-  $("status").textContent = "Reconnecting…";
-  // If the session has ended, go back to the login page
-  try { await api("/api/analyst/results"); } catch { location.href = "analyst_Login.html"; }
-};
+// Live updates: ask for new totals every 2 seconds (works through Netlify)
+async function poll() {
+  try {
+    render(await api("/api/analyst/results"));
+    $("status").textContent = "● Live";
+  } catch (error) {
+    // Not logged in, or the session ended: go to the login page
+    if (error.status === 401) return location.replace("analyst_Login.html");
+    $("status").textContent = "Reconnecting…";
+  }
+  setTimeout(poll, 2000); // wait for one answer before asking again
+}
+poll();
 
 window.addEventListener("hashchange", showView);
 showView();

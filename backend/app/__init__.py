@@ -1,5 +1,5 @@
 # Creates the Flask app and connects the database, security and routes
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect, CSRFError, generate_csrf
 from flask_limiter import Limiter
@@ -8,7 +8,14 @@ from flask_limiter.util import get_remote_address
 db = SQLAlchemy()
 csrf = CSRFProtect()
 # No global limit: one polling terminal serves many voters. Only logins are limited.
-limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
+
+
+def client_ip():
+    # Netlify passes the visitor's real address in this header
+    return request.headers.get("x-nf-client-connection-ip") or get_remote_address()
+
+
+limiter = Limiter(key_func=client_ip, storage_uri="memory://")
 
 
 # App factory, so tests can build the app with their own settings
@@ -35,6 +42,13 @@ def create_app(config_class=None):
     app.register_blueprint(pages.bp)
 
     # Quick check that the server is running
+    # API answers must never be cached by Netlify or the browser
+    @app.after_request
+    def no_cache(response):
+        if request.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.get("/api/health")
     def health():
         return jsonify(status="success", message="Genese E-Voting API is running")

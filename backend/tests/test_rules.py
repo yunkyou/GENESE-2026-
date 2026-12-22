@@ -97,3 +97,15 @@ def test_csrf_and_stream(app):
     app.config["WTF_CSRF_ENABLED"] = False
     first = next(iter(analyst(app).get("/api/analyst/stream").response))
     assert b"overall" in (first if isinstance(first, bytes) else first.encode())
+
+
+# Behind Netlify the browser's address differs from the server's
+def test_login_through_proxy(app):
+    app.config["WTF_CSRF_ENABLED"] = True
+    c = app.test_client()
+    url = "https://api.example.onrender.com"
+    token = c.get("/api/csrf", base_url=url).json["csrf_token"]
+    headers = {"X-CSRFToken": token, "Referer": "https://site.netlify.app/"}
+    r = c.post("/api/voter/login", base_url=url, headers=headers, json={"id_number": IN_B})
+    assert r.status_code == 200
+    assert r.headers["Cache-Control"] == "no-store"

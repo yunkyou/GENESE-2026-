@@ -46,7 +46,8 @@ def get_terminal():
 
 # Change the terminal's province (needs the PIN)
 @bp.post("/terminal")
-@limiter.limit("10 per minute")
+# One shared limit for PIN guesses, whatever the address
+@limiter.limit("10 per minute", key_func=lambda: "terminal-pin")
 def set_terminal():
     data = body()
     if str(data.get("pin", "")) != current_app.config["TERMINAL_PIN"]:

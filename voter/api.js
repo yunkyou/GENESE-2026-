@@ -9,6 +9,10 @@ async function api(path, body) {
   }
   const response = await fetch(path, options);
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || "Something went wrong. Please try again.");
+  if (!response.ok) {
+    const error = new Error(data.message || "Something went wrong. Please try again.");
+    error.status = response.status; // lets pages react to "not logged in"
+    throw error;
+  }
   return data;
 }
