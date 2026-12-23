@@ -4,7 +4,7 @@ DEC E-VOTING HACKATHON CHALLENGE | DECEMBER 2026
 
 TEAM GENESE
 
-[LIVE APP: VISIT GENESE](https://genese2026.vercel.app) | PYTHON 3.11+ | BACKEND: FLASK
+[LIVE APP: VISIT GENESE](https://genese20261.vercel.app/voter/login.html) | PYTHON 3.11+ | BACKEND: FLASK
 
 ## THE PROBLEM
 
@@ -126,8 +126,6 @@ SECRET_KEY=your-secret-key
 DATABASE_URL=sqlite:///genese_dev.db
 FLASK_ENV=development
 ```
-
-Use your own secret key. Never commit your `.env` file.
 
 6\. INITIALISE THE DATABASE AND START THE APPLICATION
 
